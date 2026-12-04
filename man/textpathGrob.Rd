@@ -8,7 +8,7 @@ textpathGrob(
   label,
   x = 0.5,
   y = 0.5,
-  id = 1L,
+  id = rep.int(1L, length(x)),
   just = "centre",
   hjust = NULL,
   vjust = NULL,
@@ -42,7 +42,8 @@ textpathGrob(
 \item{y}{A \code{numeric} vector.}
 
 \item{id}{A \code{numeric} vector used to separate locations in \code{x} and \code{y} into
-multiple lines. All locations with the same \code{id} belong to the same line.}
+multiple lines. All locations with the same \code{id} belong to the same line.
+By default, all locations belong to a single line.}
 
 \item{just}{The justification of the text
     relative to its (x, y) location.  If there are two values, the first

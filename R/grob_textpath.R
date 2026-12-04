@@ -21,6 +21,7 @@
 #' @param y A `numeric` vector.
 #' @param id A `numeric` vector used to separate locations in `x` and `y` into
 #'   multiple lines. All locations with the same `id` belong to the same line.
+#'   By default, all locations belong to a single line.
 #' @param gp_text,gp_path An object of class `"gpar"`, typically the output from
 #'   a call from the [`gpar()`][grid::gpar] function. These are basically lists
 #'   of graphical parameters for the text and path respectively.
@@ -71,7 +72,7 @@ textpathGrob <- function(
   label,
   x              = 0.5,
   y              = 0.5,
-  id             = 1L,
+  id             = rep.int(1L, length(x)),
   just           = "centre",
   hjust          = NULL,
   vjust          = NULL,

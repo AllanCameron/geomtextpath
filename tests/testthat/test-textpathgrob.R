@@ -83,6 +83,13 @@ test_that("textpathGrobs can be created", {
 
 })
 
+test_that("Omitting id groups all locations into one path", {
+  x <- seq(0, 1, length.out = 5)
+  grob <- textpathGrob(label = "Hello", x = x, y = x^2)
+
+  expect_identical(grob$textpath$data$id, rep.int(1L, length(x)))
+})
+
 test_that("We can correctly pathify points", {
 
   data   <- data.frame(x = 0.75, y = 0.2, id = 1)
