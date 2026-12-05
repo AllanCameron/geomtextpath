@@ -63,8 +63,9 @@ directly set the offset from the path.}
 \item{halign}{A \code{character(1)} describing how multi-line text should be
 justified. Can either be \code{"center"} (default), \code{"left"} or \code{"right"}.}
 
-\item{angle}{a \code{numeric} vector either length 1 or the same length as \code{id}
-describing the angle in degrees at which text should be rotated.}
+\item{angle}{A \code{numeric} vector of length 1 or the same length as \code{id}.
+It sets text rotation in degrees for paths with a single location.
+Text on paths with multiple locations follows the path's direction.}
 
 \item{straight}{A \code{logical(1)} which if \code{TRUE}, keeps the letters of a label
 on a straight baseline and if \code{FALSE} (default), lets individual letters

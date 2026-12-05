@@ -24,6 +24,12 @@
 #' make labelling reference lines easier, allow automatic line breaking if
 #' desired, and will translate nicely into polar co-ordinates.
 #'
+#' The direction of the reference line sets the label's orientation. To set a
+#' label's `angle` independently, draw the reference line with
+#' [`geom_hline()`][ggplot2::geom_hline()] or its vertical or diagonal
+#' counterpart and add a separate text label with
+#' [`annotate()`][ggplot2::annotate()].
+#'
 #' These geoms act slightly differently from other geoms. You can supply the
 #' parameters in two ways: either as arguments to the layer function,
 #' or via aesthetics. If you use arguments, e.g.
@@ -58,7 +64,6 @@
 #'   \item{\strong{`xintercept`} (`geom_textvline()` and
 #'     `geom_labelvline()`)}
 #'   \item{`alpha`}
-#'   \item{`angle`}
 #'   \item{`colour`}
 #'   \item{`family`}
 #'   \item{`fontface`}
@@ -95,6 +100,13 @@
 #'                linetype = 2, vjust = 1.3, color = "blue4") +
 #' geom_textabline(slope = 15, intercept = -100, label = "partition line",
 #'                 color = "green4", hjust = 0.6, vjust = -0.2)
+#'
+#' # Set the angle of a label independently of its reference line
+#' ggplot(mtcars, aes(mpg, disp)) +
+#'   geom_point() +
+#'   geom_hline(yintercept = 200, colour = "red4") +
+#'   annotate("text", x = 27, y = 200, label = "displacement threshold",
+#'            angle = 35, colour = "red4")
 geom_textabline <- function(
   mapping     = NULL,
   data        = NULL,

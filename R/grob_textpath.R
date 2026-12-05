@@ -27,8 +27,9 @@
 #' @param vjust A `numeric` vector specifying justification orthogonal to the
 #'   direction of the text. Alternatively a [`unit()`][grid::unit()] object to
 #'   directly set the offset from the path.
-#' @param angle a `numeric` vector either length 1 or the same length as `id`
-#'   describing the angle in degrees at which text should be rotated.
+#' @param angle A `numeric` vector of length 1 or the same length as `id`.
+#'   It sets text rotation in degrees for paths with a single location.
+#'   Text on paths with multiple locations follows the path's direction.
 #' @param polar_params a list consisting of an x, y, and r component that
 #'   specifies the central point and radius of a circle around which
 #'   single-point labels will be wrapped.
