@@ -57,6 +57,7 @@ Collate:
     'utils.R'
     'geom_textdensity2d.R'
     'geom_texthline.R'
+    'geom_textlinerange.R'
     'geom_textsf.R'
     'geom_textsmooth.R'
     'geom_textvline.R'

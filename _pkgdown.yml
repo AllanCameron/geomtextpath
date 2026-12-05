@@ -12,6 +12,7 @@ reference:
   - geom_textpath
   - geom_textline
   - geom_textsegment
+  - geom_textlinerange
   - geom_textcurve
   - geom_textabline
   - geom_texthline

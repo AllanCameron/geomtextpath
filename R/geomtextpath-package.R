@@ -31,6 +31,7 @@ NULL
 #' | [`geom_path()`][ggplot2::geom_path] | [`geom_textpath()`] | [`geom_labelpath()`] |
 #' | [`geom_line()`][ggplot2::geom_line] | [`geom_textline()`] | [`geom_labelline()`] |
 #' | [`geom_segment()`][ggplot2::geom_segment] | [`geom_textsegment()`] | [`geom_labelsegment()`] |
+#' | [`geom_linerange()`][ggplot2::geom_linerange] | [`geom_textlinerange()`] | |
 #' | [`geom_curve()`][ggplot2::geom_curve] | [`geom_textcurve`] | [`geom_labelcurve()`] |
 #' | [`geom_abline()`][ggplot2::geom_abline] | [`geom_textabline()`] | [`geom_labelabline()`] |
 #' | [`geom_hline()`][ggplot2::geom_hline] | [`geom_texthline()`] | [`geom_labelhline()`] |

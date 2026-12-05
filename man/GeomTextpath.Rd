@@ -2,7 +2,8 @@
 % Please edit documentation in R/geom_textpath.R, R/geom_labelpath.R,
 %   R/geom_textsegment.R, R/geom_textabline.R, R/geom_textcontour.R,
 %   R/geom_textcurve.R, R/geom_textdensity.R, R/geom_textdensity2d.R,
-%   R/geom_texthline.R, R/geom_textsf.R, R/guide_axis_textpath.R
+%   R/geom_texthline.R, R/geom_textlinerange.R, R/geom_textsf.R,
+%   R/guide_axis_textpath.R
 \name{GeomTextpath}
 \alias{GeomTextpath}
 \alias{GeomTextline}
@@ -23,6 +24,7 @@
 \alias{GeomLabeldensity2d}
 \alias{GeomTexthline}
 \alias{GeomLabelhline}
+\alias{GeomTextlinerange}
 \alias{GeomTextsf}
 \alias{GeomLabelsf}
 \alias{GuideAxisTextpath}
