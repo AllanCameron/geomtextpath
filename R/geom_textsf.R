@@ -32,6 +32,12 @@
 #'
 #' Unlike other aesthetics, `geometry` will never be inherited from
 #' the plot.
+#' @section Fill aesthetics:
+#' In `geom_labelsf()`, `boxfill` sets the background of the label box
+#' along a line. `fill` sets the colour of filled geometries, such as polygons.
+#'
+#' The spatial layers draw the geometry along with any labels. For non-spatial
+#' paths, use `text_only` with [geom_textpath()] or [geom_labelpath()].
 #' @inheritSection ggplot2::geom_sf CRS
 #' @inheritSection ggplot2::geom_sf Combining sf layers and regular geoms
 #'
@@ -52,6 +58,10 @@
 #'               hjust = 0.62, vjust = -0.3, fill = "#E4E0A3") +
 #'  lims(x = c(-4.2, -3.9), y = c(55.9, 56))
 #'
+#' line <- sf::st_linestring(rbind(c(0, 0), c(1, 1)))
+#' ggplot(sf::st_sf(geometry = sf::st_sfc(line))) +
+#'   geom_labelsf(label = "A line", boxfill = "gold")
+#'
 #' @name geom_textsf
 NULL
 
@@ -60,7 +70,7 @@ NULL
 #' @rdname geom_textsf
 #' @inheritParams ggplot2::geom_point
 #' @inheritParams static_text_params
-#' @inheritDotParams geom_textpath -arrow -lineend -linejoin -linemitre
+#' @inheritDotParams geom_textpath -arrow -lineend -linejoin -linemitre -text_only
 #' @md
 geom_textsf <- function(
   mapping     = aes(),
@@ -99,7 +109,7 @@ geom_textsf <- function(
 #' @rdname geom_textsf
 #' @inheritParams ggplot2::geom_point
 #' @inheritParams static_text_params
-#' @inheritDotParams geom_labelpath -arrow -lineend -linejoin -linemitre
+#' @inheritDotParams geom_labelpath -arrow -lineend -linejoin -linemitre -text_only
 geom_labelsf <- function(
   mapping     = aes(),
   data        = NULL,

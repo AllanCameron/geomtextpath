@@ -84,10 +84,6 @@ automatically determines the orientation from the aesthetic mapping.
 In the rare event that this fails it can be given explicitly by
 setting orientation to either "x" or "y". See the Orientation section
 for more detail.}
-    \item{\code{text_only}}{A \code{logical(1)} indicating whether the path part should be
-plotted along with the text (\code{FALSE}, the default). If \code{TRUE}, any
-parameters or aesthetics relating to the drawing of the path will be
-ignored.}
     \item{\code{gap}}{A \code{logical(1)} which if \code{TRUE}, breaks the path into two sections
 with a gap on either side of the label. If \code{FALSE}, the path is plotted
 as a whole. Alternatively, if \code{NA}, the path will be broken if the string
@@ -166,6 +162,15 @@ Unlike other aesthetics, \code{geometry} will never be inherited from
 the plot.
 }
 
+\section{Fill aesthetics}{
+
+In \code{geom_labelsf()}, \code{boxfill} sets the background of the label box
+along a line. \code{fill} sets the colour of filled geometries, such as polygons.
+
+The spatial layers draw the geometry along with any labels. For non-spatial
+paths, use \code{text_only} with \code{\link[=geom_textpath]{geom_textpath()}} or \code{\link[=geom_labelpath]{geom_labelpath()}}.
+}
+
 \section{CRS}{
 
 
@@ -210,6 +215,10 @@ ggplot(waterways) +
  geom_textsf(label = "Forth and Clyde Canal",
               hjust = 0.62, vjust = -0.3, fill = "#E4E0A3") +
  lims(x = c(-4.2, -3.9), y = c(55.9, 56))
+
+line <- sf::st_linestring(rbind(c(0, 0), c(1, 1)))
+ggplot(sf::st_sf(geometry = sf::st_sfc(line))) +
+  geom_labelsf(label = "A line", boxfill = "gold")
 
 }
 \seealso{
