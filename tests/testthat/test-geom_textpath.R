@@ -17,6 +17,16 @@ test_that("The geom_textline() constructor works", {
   expect_s3_class(x$stat, "StatIdentity")
 })
 
+test_that("geom_textline() breaks paths at missing positions", {
+  data <- data.frame(x = 1:7, y = c(1, 2, 3, NA, NA, 4, 5))
+  plot <- ggplot(data, aes(x, y)) +
+    geom_textline(label = "Line", na.rm = TRUE, gap = FALSE)
+
+  grob <- layer_grob(plot)[[1]]
+  expect_equal(grob$textpath$data$id, c(1L, 1L, 1L, 2L, 2L))
+  expect_length(grob$textpath$label, 2L)
+})
+
 test_that("The geom_textdensity() constructor works", {
 
   x <- geom_textdensity()

@@ -63,6 +63,9 @@
 #' Typically, this will be the grouping variable itself (see the examples,
 #' particularly those using the built-in `iris` data set.)
 #'
+#' `geom_textline()` breaks the line at missing x or y positions. Each
+#' connected segment places its own label.
+#'
 #' ## Rich text
 #' The rich text option (`rich = TRUE`) relies heavily on rich-text parsers
 #' copied from the \{\pkg{gridtext}\} package. We thank Claus O. Wilke for
@@ -341,5 +344,14 @@ GeomTextline <- ggproto("GeomTextline", GeomTextpath,
     data             <- data[order(data$PANEL, data$group, data$x), ]
 
     flip_data(data, params$flipped_aes)
+  },
+
+  handle_na = function(self, data, params) {
+    missing_position <- is.na(data$x) | is.na(data$y)
+    if (any(missing_position)) {
+      segments <- data_frame(group = data$group, run = cumsum(missing_position))
+      data$group <- group_id(segments, c("group", "run"))
+    }
+    ggproto_parent(GeomTextpath, self)$handle_na(data, params)
   }
 )

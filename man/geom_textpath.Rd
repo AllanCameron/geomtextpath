@@ -302,6 +302,9 @@ This means that if we have a data frame with an x column, a y column and a
 grouping variable column, there can only be a single label for the group.
 Typically, this will be the grouping variable itself (see the examples,
 particularly those using the built-in \code{iris} data set.)
+
+\code{geom_textline()} breaks the line at missing x or y positions. Each
+connected segment places its own label.
 }
 
 \subsection{Rich text}{
