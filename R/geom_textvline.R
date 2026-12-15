@@ -169,6 +169,7 @@ GeomLabelvline <- ggproto("GeomLabelvline", GeomLabelpath,
     GeomLabelsegment$draw_panel(unique(data), panel_params,
                                coord, lineend = lineend,
                                text_params = text_params,
+                               arrow = arrow,
                                label.padding = label.padding,
                                label.r = label.r)
   },

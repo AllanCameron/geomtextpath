@@ -22,7 +22,7 @@ makeContent.labelpath <- function(x) {
 
   # Identify text that is too long for its path
   if (params$remove_long) {
-    text_lens <- numapply(v$label, function(x) max(x$xmax))
+    text_lens <- numapply(v$label, function(x) max(0, x$xmax))
     path_lens <- numapply(path, function(d) {
                    max(arclength_from_xy(d$line_x, d$line_y))})
     too_long  <- text_lens > path_lens
@@ -41,29 +41,28 @@ makeContent.labelpath <- function(x) {
   }
 
   if (!all(too_long)) {
-    label <- v$label[!too_long]
-    if (length(label) < 1) {
-      x <- add_path_grob(x, path[!too_long], NULL,
-                         gp_subset(attr(path, "gp"), !too_long), params, v$arrow)
-      return(x)
+    has_text <- !too_long & lengths(v$label) > 0
+    if (!any(has_text)) {
+      return(add_path_grob(x, path[!too_long], NULL,
+                           attr(path, "gp"), params, v$arrow))
     }
 
     # Get the actual text string positions and angles for each group
     text <- Map(
         f       = place_text,
-        path    = path[!too_long], label = v$label[!too_long],
-        hjust   = params$hjust[!too_long], halign = params$halign[!too_long],
+        path    = path[has_text], label = v$label[has_text],
+        hjust   = params$hjust[has_text], halign = params$halign[has_text],
         upright = params$upright
       )
 
-    ntext <- which(!too_long)
+    ntext <- which(has_text)
 
     # Get points on the box
     if (sum(lengths(v$gp_box))) {
       box <- Map(
         f       = curved_textbox,
-        path    = path[!too_long],
-        label   = v$label[!too_long],
+        path    = path[has_text],
+        label   = v$label[has_text],
         text    = text,
         padding = params$label.padding,
         radius  = params$label.r
@@ -74,12 +73,12 @@ makeContent.labelpath <- function(x) {
     text <- rbind_dfs(text)
 
     x <- add_path_grob(x, path[!too_long], text,
-                        gp_subset(attr(path, "gp"), !too_long), params, v$arrow)
+                       attr(path, "gp"), params, v$arrow)
 
     # Construct textbox grobs as list
-    if (sum(lengths(subset(v$gp_box, !too_long)))) {
+    if (sum(lengths(v$gp_box))) {
       boxgrob <- lapply(ntext, function(i) {
-        gp  <- recycle_gp(gp_subset(v$gp_box, !too_long),
+        gp  <- recycle_gp(v$gp_box,
                           function(x) x[pmin(i, length(x))])
         dat <- box[box$id == i, , drop = FALSE]
         polygonGrob(x = dat$x, y = dat$y, default.units = "inches", gp = gp)
@@ -92,7 +91,7 @@ makeContent.labelpath <- function(x) {
     textgrob <- lapply(ntext, function(i) {
       dat <- text[text$id == i, , drop = FALSE]
       sub <- unlist(dat$substring, FALSE, FALSE) %||% dat$id
-      gp  <- recycle_gp(subset(v$gp_text, !too_long),
+      gp  <- recycle_gp(v$gp_text,
                         function(x) x[pmin(sub, length(x))])
       if (is.list(dat$xoffset)) {
         xx    <- unlist(dat$xoffset, FALSE, FALSE)
@@ -117,7 +116,7 @@ makeContent.labelpath <- function(x) {
     # Alternate box and textgrobs
     grobs <- rbind(boxgrob, textgrob)
     # Add box and textgrobs
-    grobs <- do.call(gList, c(x$children[1], grobs))
+    grobs <- do.call(gList, c(x$children, grobs))
     x <- setChildren(x, grobs)
   }
   x

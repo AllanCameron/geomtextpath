@@ -239,11 +239,8 @@ project_text <- function(text, offset, xpos = c("xmin", "xmid", "xmax")) {
 
 add_text_grob <- function(grob, text, gp) {
 
-  sub       <- unlist(text$substring, FALSE, FALSE) %||% text$id
-  text_lens <- run_len(sub)
-
-  # Recycle graphical parameters to match lengths of letters
-  gp <- recycle_gp(gp, rep, times = text_lens)
+  sub <- unlist(text$substring, FALSE, FALSE) %||% text$id
+  gp <- gp_subset(gp, sub)
 
   if (is.list(text$xoffset)) {
     # This is a rich straight label

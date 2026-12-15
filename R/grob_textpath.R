@@ -168,7 +168,7 @@ makeContent.textpath <- function(x) {
 
   # Identify text that is too long for its path
   if (params$remove_long) {
-    text_lens <- numapply(v$label, function(x) max(x$xmax))
+    text_lens <- numapply(v$label, function(x) max(0, x$xmax))
     path_lens <- numapply(path, function(d) {
                    max(arclength_from_xy(d$line_x, d$line_y))
                  })
@@ -191,29 +191,25 @@ makeContent.textpath <- function(x) {
   }
 
   if (!all(too_long)) {
-   # Get the actual text string positions and angles for each group
-    label <- v$label[!too_long]
-
-    if (length(label) < 1) {
-      x <- add_path_grob(x, path[!too_long], NULL,
-                         gp_subset(attr(path, "gp"), !too_long),
-                         params, v$arrow)
-      return(x)
+    # Get the actual text string positions and angles for each label.
+    has_text <- !too_long & lengths(v$label) > 0
+    if (!any(has_text)) {
+      return(add_path_grob(x, path[!too_long], NULL,
+                           attr(path, "gp"), params, v$arrow))
     }
 
     text <- Map(f       = place_text,
-                path    = path[!too_long],
-                label   = v$label[!too_long],
-                hjust   = params$hjust[!too_long],
-                halign  = params$halign[!too_long],
+                path    = path[has_text],
+                label   = v$label[has_text],
+                hjust   = params$hjust[has_text],
+                halign  = params$halign[has_text],
                 upright = params$upright)
 
     text <- rbind_dfs(text)
 
     x <- add_path_grob(x, path[!too_long], text,
-                        gp_subset(attr(path, "gp"), !too_long),
-                        params, v$arrow)
-    x <- add_text_grob(x, text, gp_subset(v$gp_text, !too_long))
+                       attr(path, "gp"), params, v$arrow)
+    x <- add_text_grob(x, text, v$gp_text)
   }
   x
 }
