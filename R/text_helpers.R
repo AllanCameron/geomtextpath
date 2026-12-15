@@ -98,7 +98,7 @@ measure_curved <- function(
   txt <- text_shape(label$text, label$id, gp, res = ppi, vjust = vjust,
                     hjust = hjust, align = halign)
   if (nrow(txt$shape) == 0) {
-    return(NULL)
+    return(vector("list", nlabel))
   }
 
   # We use the original gp here because the new gp may have altered font size
@@ -107,17 +107,19 @@ measure_curved <- function(
   metrics       <- txt$metrics
   txt           <- txt$shape
   txt           <- txt[order(txt$metric_id, txt$string_id), , drop = FALSE]
-  txt$substring <- group_id(txt, c("metric_id", "string_id"))
+  txt$substring <- txt$string_id
   txt$letter    <- translate_glyph(txt$index, txt$substring, gp)
   txt           <- cluster_glyphs(txt)
-  txt           <- filter_glyphs(txt, nlabel)
+  txt           <- filter_glyphs(txt, length(unique(label$id[nzchar(label$text)])))
   adjust        <-  - 0.5 * info$max_ascend
   txt$y_offset  <- txt$y_offset - adjust[txt$metric_id]
   txt$y_offset  <- txt$y_offset + label$yoff[txt$substring]
 
+  shaped <- sort(unique(txt$metric_id))
   height <- gapply(txt$y_offset, txt$metric_id, function(x) diff(range(x)), 1.1)
 
-  metrics$height     <- height + info$max_ascend - info$max_descend
+  metrics$height <- rep(NA_real_, nrow(metrics))
+  metrics$height[shaped] <- height + info$max_ascend[shaped] - info$max_descend[shaped]
   metrics$lineheight <- info$lineheight
 
   ans <- data_frame(
@@ -126,16 +128,14 @@ measure_curved <- function(
     xmin      =  txt$x_offset,
     xmid      = (txt$x_offset + txt$x_midpoint),
     xmax      = (txt$x_offset + txt$x_midpoint * 2),
-    substring = group_id(txt, c("metric_id", "string_id"))
+    substring = txt$substring
   )
 
-  if (nrow(ans) < 1) {
-    return(ans)
-  }
-
-  ans <- split(ans, txt$metric_id)
-  ans <- lapply(seq_along(ans), function(i) {
-    df <- ans[[i]]
+  # Keep one slot per source label even when shaping yields no glyphs.
+  glyphs <- split(ans, txt$metric_id)
+  ans <- vector("list", nlabel)
+  ans[shaped] <- lapply(shaped, function(i) {
+    df <- glyphs[[as.character(i)]]
     offset  <- unique(c(0, df$ymin))
     df$y_id <- match(df$ymin, offset)
     if (unit_vjust) {
@@ -190,6 +190,7 @@ measure_straight <- function(...) {
 
   meas   <- measure_curved(...)
   meas[] <- lapply(meas, function(df) {
+    if (is.null(df)) return(NULL)
     metrics <- attr(df, "metrics")
     offsets <- attr(df, "offset")
     inchoff <- as_inch(offsets)
@@ -261,11 +262,13 @@ translate_glyph <- function(index, id, gp = gpar()) {
     return(character())
   }
 
-  ints <- lapply(gp$fontfamily %nz% "fallback", glyph_index)
+  indices <- split(index, id)
+  families <- rep_len((gp$fontfamily %||% "fallback") %nz% "fallback", max(id))
+  ints <- lapply(families[as.integer(names(indices))], glyph_index)
   split(index, id) <- Map(
     function(int, idx) int[idx + 1],
     int = ints,
-    idx = split(index, id)
+    idx = indices
   )
   intToUtf8(index, multiple = TRUE)
 }
@@ -344,12 +347,16 @@ parse_richtext <- function(
   doc             <- xml2::as_list(doc)$html$body
   drawing_context <- setup_context(gp = gp)
   processed       <- process_tags(doc, drawing_context)
-  strings         <- unlist(processed[, 1])
-  gp              <- processed[, 2]
-  yoff            <- unlist(processed[, 3])
-
-  gp <- lapply(gp, function(x) do.call(data_frame, unclass(x)))
-  gp <- rbind_dfs(gp)
+  if (nrow(processed)) {
+    strings <- unlist(processed[, 1])
+    yoff <- unlist(processed[, 3])
+    gp <- lapply(processed[, 2], function(x) do.call(data_frame, unclass(x)))
+    gp <- rbind_dfs(gp)
+  } else {
+    strings <- ""
+    yoff <- 0
+    gp <- drawing_context$gp
+  }
 
   data_frame(
     text       = strings,

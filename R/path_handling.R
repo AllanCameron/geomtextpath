@@ -29,7 +29,7 @@ prepare_path <- function(data, label, gp, params) {
   singletons <- nrow_multi(path) == 1
 
   if (any(singletons)) {
-    width <- numapply(label, function(x) 1.2 * max(x$xmax, na.rm = TRUE))
+    width <- numapply(label, function(x) 1.2 * max(0, x$xmax, na.rm = TRUE))
     if (length(params$angle) == nrow(data)) {
       index <- which(!duplicated(data$id))[singletons]
       angle <- params$angle[index]
@@ -45,6 +45,7 @@ prepare_path <- function(data, label, gp, params) {
                             polar_x = list(params$polar_params$x),
                             polar_y = list(params$polar_params$y),
                             thet    = list(params$polar_params$theta))
+    gp$lty <- rep_len(gp$lty %||% 1, length(path))
     gp$lty[singletons] <- 0
   }
   attr(path, "gp") <- gp
@@ -62,26 +63,26 @@ make_gap <- function(
   vjust     = 0.5,
   vjust_lim = c(0, 1)
 ) {
-  if (length(letters) == 0) {
-    return(path)
-  }
+  if (!nrow(path)) return(path)
 
-  padding <- as_inch(padding)
   if (is.unit(vjust)) {
     vjust <- rep_len(0.5, length(vjust))
   }
 
   trim <- vjust >= vjust_lim[1] & vjust <= vjust_lim[2]
   trim <- if (!is.na(gap)) rep(gap, length(trim)) else trim
+  path_ids <- unique(path$id)
+  trim <- rep_len(trim, max(path_ids))[path_ids] & path_ids %in% letters$id
 
-  # Simplify if text isn't exactly on path
+  # Keep the full path when there are no letters to trim around.
   if (!any(trim)) {
     path$section <- "all"
     path$x       <- path$line_x
     path$y       <- path$line_y
     path$length  <- arclength_from_xy(path$x, path$y, path$id)
   } else {
-    path$id <- discretise(path$id)
+    padding <- as_inch(padding)
+    path$id <- match(path$id, path_ids)
 
     # Find length along (smoothed) text path
     path$length <- path$length %||% arclength_from_xy(path$x, path$y, path$id)
@@ -90,15 +91,13 @@ make_gap <- function(
     path$line_length <- arclength_from_xy(path$line_x, path$line_y, path$id)
 
     # Get locations where strings start and end on (smoothed text) path
-    lefts  <- gapply(letters$left,  letters$id, min, numeric(1))
-    rights <- gapply(letters$right, letters$id, max, numeric(1))
-    ranges <- rbind(lefts, rights)
+    lefts  <- gapply(letters$left,  letters$id, min, numeric(1), USE.NAMES = TRUE)
+    rights <- gapply(letters$right, letters$id, max, numeric(1), USE.NAMES = TRUE)
 
     # Create breathing space around letters
     path_max <- gapply(path$length, path$id, max, numeric(1))
-    trim     <- rep_len(trim, length(path_max))
-    mins     <- pmax(0,        ranges[1, ] - padding)
-    maxs     <- pmin(path_max, ranges[2, ] + padding)
+    mins     <- pmax(0,        lefts[as.character(path_ids)] - padding)
+    maxs     <- pmin(path_max, rights[as.character(path_ids)] + padding)
 
     # Consider path lengths as following one another to avoid a loop
     sumlen      <- c(0, path_max[-length(path_max)])
@@ -109,8 +108,8 @@ make_gap <- function(
 
     # Assign sections based on trimming
     section <- character(nrow(path))
-    section[path$length <= mins[path$id]] <- "pre"
-    section[path$length >= maxs[path$id]] <- "post"
+    section[trim[path$id] & path$length <= mins[path$id]] <- "pre"
+    section[trim[path$id] & path$length >= maxs[path$id]] <- "post"
     section[!trim[path$id]] <- "all"
 
     # Interpolate trimming points
@@ -140,6 +139,7 @@ make_gap <- function(
     # Recategorise
     sect  <- ave(path$section, path$id, FUN = function(x) length(unique(x)))
     path$section[sect == "1"] <- "all"
+    path$id <- path_ids[path$id]
   }
 
   if (!nrow(path)) {
